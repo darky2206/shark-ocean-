@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Shark Ocean</title>
+
+<style>
+  body {
+    margin: 0;
+    overflow: hidden;
+    background: linear-gradient(180deg, #4f7f91, #1f3f52, #07141f);
+  }
+
+  canvas {
+    display: block;
+  }
+
+  .text {
+    position: absolute;
+    top: 15px;
+    width: 100%;
+    text-align: center;
+    color: white;
+    font-family: Arial, sans-serif;
+    font-size: 18px;
+    opacity: 0.8;
+    z-index: 2;
+  }
+</style>
+</head>
+
+<body>
+
+<div class="text">🦈 Shark is swimming in the ocean</div>
+<canvas id="c"></canvas>
+
+<script>
+const canvas = document.getElementById("c");
+const ctx = canvas.getContext("2d");
+
+function resize() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener("resize", resize);
+
+// SHARK IMAGE
+const sharkImg = new Image();
+sharkImg.src = "shark.jpg"; // your uploaded shark image name
+
+let loaded = false;
+sharkImg.onload = () => {
+  loaded = true;
+};
+
+const shark = {
+  x: window.innerWidth / 2,
+  y: window.innerHeight / 2,
+  vx: 2,
+  vy: 1.2,
+  size: 160,
+  angle: 0
+};
+
+const bubbles = Array.from({ length: 45 }, () => ({
+  x: Math.random() * window.innerWidth,
+  y: Math.random() * window.innerHeight,
+  r: Math.random() * 5 + 2,
+  speed: Math.random() * 1 + 0.4
+}));
+
+function update() {
+  shark.x += shark.vx;
+  shark.y += shark.vy;
+
+  if (shark.x < shark.size / 2 || shark.x > canvas.width - shark.size / 2) {
+    shark.vx *= -1;
+  }
+
+  if (shark.y < shark.size / 2 || shark.y > canvas.height - shark.size / 2) {
+    shark.vy *= -1;
+  }
+
+  shark.vx += (Math.random() - 0.5) * 0.08;
+  shark.vy += (Math.random() - 0.5) * 0.08;
+
+  shark.vx = Math.max(-3, Math.min(3, shark.vx));
+  shark.vy = Math.max(-2, Math.min(2, shark.vy));
+
+  shark.angle = Math.atan2(shark.vy, shark.vx);
+
+  bubbles.forEach(b => {
+    b.y -= b.speed;
+    if (b.y < -10) {
+      b.y = canvas.height + 10;
+      b.x = Math.random() * canvas.width;
+    }
+  });
+}
+
+function drawOcean() {
+  ctx.fillStyle = "rgba(255,255,255,0.08)";
+  for (let i = 0; i < 6; i++) {
+    ctx.beginPath();
+    ctx.arc(
+      Math.sin(Date.now() * 0.001 + i) * 200 + canvas.width / 2,
+      i * 120 + 80,
+      200,
+      0,
+      Math.PI * 2
+    );
+    ctx.fill();
+  }
+}
+
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  drawOcean();
+
+  ctx.fillStyle = "rgba(255,255,255,0.35)";
+  bubbles.forEach(b => {
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  ctx.save();
+  ctx.translate(shark.x, shark.y);
+  ctx.rotate(shark.angle);
+
+  if (shark.vx < 0) {
+    ctx.scale(1, -1);
+  }
+
+  if (loaded) {
+    ctx.drawImage(
+      sharkImg,
+      -shark.size / 2,
+      -shark.size / 2,
+      shark.size,
+      shark.size
+    );
+  }
+
+  ctx.restore();
+}
+
+function loop() {
+  update();
+  draw();
+  requestAnimationFrame(loop);
+}
+
+loop();
+</script>
+
+</body>
+</html>
